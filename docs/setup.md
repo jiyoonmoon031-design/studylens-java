@@ -2,13 +2,13 @@
 
 ## 1. 실제 개발 PC (사용자가 수행)
 
-JDK 17 설치 여부를 `java -version`, `javac -version`으로 확인한다. 설치되지 않았다면 [Java SE 17 공식 문서](https://docs.oracle.com/en/java/javase/17/) 및 [Eclipse Temurin 배포 페이지](https://adoptium.net/temurin/releases/)를 참고하여 해당 OS와 CPU 아키텍처에 맞는 JDK 17을 설치한다. IDE는 IntelliJ IDEA 또는 VS Code 중 선택 가능하다. 수업 지정 JDK가 있으면 확인 후 동일하게 맞춘다.
+JDK 21 또는 17 설치 여부를 `java -version`, `javac -version`으로 확인한다. 실제 개발 Mac에는 JDK 21이 설치되어 있으므로 이를 사용하며 `--release 17`을 유지한다. 필요시 [Java SE 17 공식 문서](https://docs.oracle.com/en/java/javase/17/) 및 [Eclipse Temurin 배포 페이지](https://adoptium.net/temurin/releases/)를 참고하여 해당 OS와 CPU 아키텍처에 맞는 JDK 17을 설치한다. IDE는 IntelliJ IDEA 또는 VS Code 중 선택 가능하다. 수업 지정 JDK가 있으면 확인 후 동일하게 맞춘다.
 
 macOS에서 여러 JDK가 설치된 경우:
 
 ```sh
 /usr/libexec/java_home -V
-export JAVA_HOME=$(/usr/libexec/java_home -v 17)
+export JAVA_HOME=$(/usr/libexec/java_home -v 21)
 export PATH="$JAVA_HOME/bin:$PATH"
 java -version
 javac -version
@@ -50,3 +50,9 @@ GUI 방식은 https://github.com/new 에서 학생 계정으로 새 빈 public �
 ## 3. 완료 기준
 
 실제 PC `java`/`javac` 버전 기록, 컴파일 및 Main 실행 확인, 원하는 계정 소유 public 저장소 생성, 첫 commit push, 로그아웃 상태 링크 확인. 초기 단계에서 기능 테스트 30개 완료를 주장하지 않는다.
+
+## 4. Stage 01 실제 완료 확인 (2026-12-03)
+
+- 개발 Mac: OpenJDK/javac 21.0.13.0.3, Java 17 호환 컴파일, Main LIVE 기동 성공(제공된 터미널 로그).
+- GitHub: [공개 저장소](https://github.com/jiyoonmoon031-design/studylens-java), main, [초기 커밋 218b29e](https://github.com/jiyoonmoon031-design/studylens-java/commit/218b29e35dfa5916cdcf35bc6c7f4fdb53e47ada), 원격 파일 26개 확인.
+- 비로그인 브라우저 접근과 실제 JDK 17 런타임은 제출 전 별도 확인.

@@ -6,12 +6,32 @@ public class ShortAnswerQuestion extends Question {
                                String explanation, String source, boolean active,
                                String correctAnswer) {
         super(id, topic, difficulty, content, explanation, source, active);
-        this.correctAnswer = correctAnswer;
-        // TODO: 정답 문자열 유효성 검증.
+        this.correctAnswer = requireText(correctAnswer, "정답").strip();
     }
+
     public String getCorrectAnswer() { return correctAnswer; }
-    @Override public boolean isValidAnswer(String answer) { throw new UnsupportedOperationException("TODO: short answer validation"); }
-    @Override public boolean isCorrect(String answer) { throw new UnsupportedOperationException("TODO: short answer grading"); }
-    @Override public Question deactivate() { throw new UnsupportedOperationException("TODO: copy with inactive status"); }
-    @Override public Question editMetadata(String explanation, String source) { throw new UnsupportedOperationException("TODO: metadata copy"); }
+
+    @Override
+    public boolean isValidAnswer(String answer) {
+        return isValidText(answer);
+    }
+
+    @Override
+    public boolean isCorrect(String answer) {
+        // Java 식별자와 실행 결과는 대소문자가 의미를 가지므로 equals로 비교한다.
+        return isValidAnswer(answer)
+                && correctAnswer.equals(normalizeLineEndings(answer).strip());
+    }
+
+    @Override
+    public Question deactivate() {
+        return new ShortAnswerQuestion(getId(), getTopic(), getDifficulty(), getContent(),
+                getExplanation(), getSource(), false, correctAnswer);
+    }
+
+    @Override
+    public Question editMetadata(String explanation, String source) {
+        return new ShortAnswerQuestion(getId(), getTopic(), getDifficulty(), getContent(),
+                explanation, source, isActive(), correctAnswer);
+    }
 }

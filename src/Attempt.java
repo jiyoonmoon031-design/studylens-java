@@ -14,16 +14,20 @@ public final class Attempt {
     public Attempt(String id, String questionId, String topic, int difficulty,
                    String submittedAnswer, boolean correct, Instant answeredAt,
                    long durationSeconds) {
-        // TODO: ID/답안/토픽/시간 등 도메인 검증 추가.
-        this.id = id;
-        this.questionId = questionId;
-        this.topic = topic;
-        this.difficulty = difficulty;
-        this.submittedAnswer = submittedAnswer;
+        // 문제와 동일한 토픽/난이도/텍스트 규칙을 적용한다.
+        this.id = Question.requireId(id, "A");
+        this.questionId = Question.requireId(questionId, "Q");
+        this.topic = Question.requireTopic(topic);
+        this.difficulty = Question.requireDifficulty(difficulty);
+        this.submittedAnswer = Question.requireText(submittedAnswer, "제출 답안");
         this.correct = correct;
+        if (answeredAt == null) throw new IllegalArgumentException("풀이 시각이 필요합니다.");
+        if (durationSeconds < 0) throw new IllegalArgumentException("풀이 시간은 0 이상이어야 합니다.");
         this.answeredAt = answeredAt;
         this.durationSeconds = durationSeconds;
+        // 참조 무결성과 correct 값의 실제 채점 일치 여부는 서비스/파일 로더가 검증한다.
     }
+
     public String getId() { return id; }
     public String getQuestionId() { return questionId; }
     public String getTopic() { return topic; }

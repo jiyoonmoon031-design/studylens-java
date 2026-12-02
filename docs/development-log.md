@@ -21,3 +21,11 @@
 | 12/11 | clean clone, 링크 최종 검증, 공식 마감 23:59 이전 제출 |
 
 기존 일정 대비 착수가 늦어졌으므로 P1 제외 우선, 문항 제작은 기능 구현과 병행. 일정은 목표이며 완료 상태가 아니다.
+
+## 2026-12-03 — Stage 01 종료 및 Stage 02 도메인 구현
+
+- 실제 개발 Mac의 JDK 21 및 초기 기동, 학생 계정 공개 저장소와 최초 커밋 218b29e 확인.
+- Question, MultipleChoiceQuestion, ShortAnswerQuestion, Attempt의 기존 API를 유지한 채 구현. 생성 시 공통 검증, 유형별 채점, 방어 복사, copy-on-write, 불변 이력.
+- ID는 접두사와 양의 long 범위 숫자 접미사로 제한. 자동 발급/중복 검사는 QuizService와 FileRepository에서 별도로 구현한다. 텍스트에 실제 탭을 허용하지 않으며 줄바꿈은 LF로 정규화한다. MCQ 입력의 앞뒤 공백을 허용한다.
+- 외부 의존성 없는 DomainTest D01~D18: 작업용 Linux/JDK 21에서 18/18 PASS. Mac 적용·재검증 및 push 전이며, 전체 TC01~TC30과는 별도.
+- 다음 범위: QuizService 및 ConsoleUI. 저장 및 로드 통합 전에는 F01~F08 완료를 선언하지 않는다.
