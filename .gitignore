@@ -1,0 +1,17 @@
+# Local output and user-generated data
+/out/
+/runtime/
+*.class
+*.tmp
+*.log
+# IDE / OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+# Credentials and personal submission materials
+.env
+.env.*
+/private/
+/submission/
