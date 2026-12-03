@@ -29,3 +29,13 @@
 - ID는 접두사와 양의 long 범위 숫자 접미사로 제한. 자동 발급/중복 검사는 QuizService와 FileRepository에서 별도로 구현한다. 텍스트에 실제 탭을 허용하지 않으며 줄바꿈은 LF로 정규화한다. MCQ 입력의 앞뒤 공백을 허용한다.
 - 외부 의존성 없는 DomainTest D01~D18: 작업용 Linux/JDK 21에서 18/18 PASS. Mac 적용·재검증 및 push 전이며, 전체 TC01~TC30과는 별도.
 - 다음 범위: QuizService 및 ConsoleUI. 저장 및 로드 통합 전에는 F01~F08 완료를 선언하지 않는다.
+
+## 2026-12-03 — Stage 03 문제 관리·퀴즈·오답 기능
+
+- 원격 `main`의 최신 커밋 `b4849e8`과 로컬 작업 기준이 일치함을 확인한 뒤 구현했다. GitHub 연결은 `pull=true`, `push=false`여서 원격 파일은 수정하지 않았다.
+- QuizService에 원자적 상태 로드, 단조 증가 ID 발급, 등록·검색·수정·논리 삭제, 활성 문제 무작위 출제, 다형성 채점·Attempt 생성, 최신 풀이 기준 미해결 오답 판정을 구현했다.
+- 문제와 이력 변경은 후보 컬렉션을 먼저 저장하고 성공한 경우에만 현재 컬렉션을 교체한다. 저장 실패 테스트에서 기존 메모리 상태와 저장소 대역이 유지됨을 확인했다.
+- 풀이 이력이 있는 문제는 해설·출처만 수정 가능하고, 비활성화는 별도 copy-on-write 경로로 처리한다. 최신 Attempt는 시각 우선, 같은 시각에는 ID 숫자 접미사 우선 규칙을 적용했다.
+- ConsoleUI에 F01~F05 메뉴, `Scanner.nextLine()` 기반 숫자·범위 검증, `:back`, EOF 정상 종료, 관리 조회, 퀴즈 점수·해설, 오답 재도전 흐름을 구현했다.
+- FileRepository의 실제 TSV 저장·복원은 Stage 04 범위다. 따라서 `Main`의 대화형 메뉴는 아직 연결하지 않았고, 시스템 임시 디렉터리와 메모리 저장소 대역을 사용하는 Stage03Test로만 기능 흐름을 검증했다. `runtime/live/` 및 `runtime/demo/`에는 접근하지 않았다.
+- 작업 환경 Oracle JDK 24.0.2에서 `--release 17 -Xlint:all -Werror` 컴파일 PASS, 기존 도메인 18/18 및 Stage 03 테스트 18/18 PASS. 실제 개발 Mac JDK 21 재검증과 TC01~TC30 통합 테스트는 아직 필요하다.

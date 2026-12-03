@@ -1,5 +1,5 @@
 # 테스트
-`StudyLensTest.java` 및 테스트별 fixture 구현 예정. 테스트 ID와 기대값은 docs/test-plan.md 참조. 미구현 기능을 PASS로 기록하지 않는다.
+도메인과 Stage 03 기능 테스트를 외부 라이브러리 없이 실행한다. 통합 테스트와 파일 fixture는 후속 단계에서 추가한다. 테스트 ID와 기대값은 `docs/test-plan.md`를 참조하며, 미구현 기능을 PASS로 기록하지 않는다.
 
 ## Stage 02 도메인 테스트
 
@@ -12,3 +12,15 @@ java -cp out DomainTest
 ```
 
 D01~D18은 도메인 단위 테스트이며 TC01~TC30 통합 기능 테스트와 별도다. 실제 런타임 데이터에 접근하지 않는다. 실패 시 종료 코드 1.
+
+## Stage 03 서비스·콘솔 테스트
+
+```sh
+mkdir -p out
+javac --release 17 -encoding UTF-8 -Xlint:all -Werror -d out \
+  src/*.java tests/DomainTest.java tests/Stage03Test.java
+java -cp out DomainTest
+java -cp out Stage03Test
+```
+
+S301~S318은 문제 등록·검색·수정·논리 삭제, 무작위 출제, 다형성 채점, 최신 오답 판정, 저장 실패 시 롤백, 숫자 입력·`:back`·EOF를 검증한다. `Files.createTempDirectory`로 만든 빈 임시 경로와 메모리 저장소 대역만 사용하며 `runtime/live/` 및 `runtime/demo/`는 읽거나 쓰지 않는다. 종료 시 임시 디렉터리를 정리한다.

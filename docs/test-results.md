@@ -75,3 +75,51 @@ Domain tests: 18 passed, 0 failed
 ```
 
 Main LIVE 및 DEMO 초기 기동 정상, Question.class major version 61 확인. 도메인 단위 테스트 18개 모두 PASS; TC01~TC30 전체 기능 테스트는 NOT RUN. Stage 02 Mac 적용·재실행 및 GitHub push는 아직 수행하지 않았다.
+
+## 2026-12-03 — Stage 03 서비스·콘솔 테스트 (로컬 작업 환경)
+
+기준 원격 커밋: `b4849e8d24a4aa21e0cedc0c44e6f0896f489fa1`. 환경: Oracle JDK 24.0.2, Java 17 대상 컴파일. GitHub 연결 권한은 읽기만 가능(`pull=true`, `push=false`)하여 원격 저장소는 수정하지 않았다.
+
+```sh
+javac --release 17 -encoding UTF-8 -Xlint:all -Werror -d out \
+  src/*.java tests/DomainTest.java tests/Stage03Test.java
+java -cp out DomainTest
+java -cp out Stage03Test
+java -cp out Main
+java -cp out Main --demo
+```
+
+| 검증 | 결과 |
+|---|---|
+| Java 17 대상 전체 소스 및 두 테스트 컴파일, lint 경고 0 | PASS |
+| Stage 02 도메인 회귀 D01~D18 | 18/18 PASS |
+| Stage 03 서비스·콘솔 S301~S318 | 18/18 PASS |
+| LIVE/DEMO 기동, Stage 04 전 대화형 메뉴 비활성 안내 | PASS |
+| 테스트 중 `runtime/live/`, `runtime/demo/` 미생성·미접근 | PASS |
+
+Stage 03 실제 출력:
+
+```text
+PASS S301 atomic load
+PASS S302 immutable snapshots
+PASS S303 monotonic question IDs
+PASS S304 add and duplicate rejection
+PASS S305 question save rollback
+PASS S306 filtered ID-ordered search
+PASS S307 edit unattempted core fields
+PASS S308 attempted question edit protection
+PASS S309 logical removal and rollback
+PASS S310 random selection constraints
+PASS S311 polymorphic submission and attempt IDs
+PASS S312 invalid submissions create no attempt
+PASS S313 attempt save rollback
+PASS S314 unresolved latest-attempt rules
+PASS S315 resolve and re-open wrong answer
+PASS S316 console numeric validation and EOF
+PASS S317 console add and management search
+PASS S318 console back cancels without mutation
+Stage 03 tests: 18 passed, 0 failed
+Temporary fixture directories: 18 (runtime/live and runtime/demo untouched)
+```
+
+S301~S318은 시스템 임시 디렉터리의 빈 경로와 메모리 저장소 대역을 사용했다. 테스트 종료 시 생성한 빈 임시 디렉터리를 정리했다. FileRepository의 실제 UTF-8 TSV 저장·로드·원자적 이동은 Stage 04 범위이므로 F01~F05의 영속성 인수 조건과 TC01~TC30은 아직 PASS로 기록하지 않는다. 실제 개발 Mac JDK 21과 실제 JDK 17 런타임 재검증도 남아 있다.
