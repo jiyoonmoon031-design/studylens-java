@@ -158,3 +158,35 @@ S301~S318은 시스템 임시 디렉터리의 빈 경로와 메모리 저장소 
 - LIVE/DEMO isolation: PASS
 
 TC01-TC30 final acceptance testing remains pending.
+
+## 2026-12-04 — Stage 05 analysis unit verification
+
+- Baseline: `ac84d15f5665887edd70bae3f9f42219b8ad8277` (remote main verified).
+- Linux OpenJDK 21.0.12.1, `--release 17 -encoding UTF-8 -Xlint:all -Werror`: exact baseline domain models + AnalyticsService + Stage05Test compiled; S501~S516 16/16 PASS.
+- S507 is a temporary 200-record count fixture, not the final Stage 06 dataset.
+- Full local-repository clone unavailable from the work environment. Console/Main smoke M501~M505 and complete regression remain to be executed on the developer Mac. No remote writes and no real runtime data access. Do not mark TC01~TC30 accepted yet.
+
+## 2026-12-04 — Stage 05 Mac integration verification
+
+- Baseline: ac84d15
+- Environment: macOS, OpenJDK 21.0.13.0.3
+- Patch SHA-256 verification: PASS
+- Java 17 target compilation: PASS
+- Compiler warnings: 0 (-Xlint:all -Werror)
+- Bytecode major version: 61
+- DomainTest: 18/18 PASS
+- Stage03Test: 18/18 PASS
+- Stage04Test: 22/22 PASS
+- Stage04 Main smoke: 7/7 PASS
+- Stage05Test: 16/16 PASS
+- Stage05 Main smoke: 5/5 PASS
+- Total: 86/86 PASS
+- Overall and topic-level analytics: PASS
+- Exact accuracy comparison and ties: PASS
+- Personalized review ranking: PASS
+- Retry persistence and recommendation refresh: PASS
+- Historical attempt preservation: PASS
+- LIVE/DEMO isolation: PASS
+
+Stage 06 production seed datasets and TC01-TC30
+final acceptance testing remain pending.

@@ -31,13 +31,13 @@ public class ConsoleUI {
         this.output = Objects.requireNonNull(output);
     }
 
-    /** EOF를 정상 종료로 처리하며 F01~F05 메뉴를 반복 실행한다. */
+    /** EOF를 정상 종료로 처리하며 F01~F07 메뉴를 반복 실행한다. */
     public void run() {
         output.println("StudyLens - quiz and review");
-        output.println("문제 관리·퀴즈·오답노트 메뉴");
+        output.println("문제 관리·퀴즈·오답노트·학습 분석·복습 추천");
         while (!inputClosed) {
             showMenu();
-            int choice = readInt("선택: ", 0, 5);
+            int choice = readInt("선택: ", 0, 7);
             if (choice == CANCELLED) {
                 if (!inputClosed) output.println("메인 메뉴에서는 0을 입력하면 종료됩니다.");
                 continue;
@@ -54,6 +54,8 @@ public class ConsoleUI {
                     case 3 -> manageQuestion();
                     case 4 -> runQuiz();
                     case 5 -> reviewWrongAnswers();
+                    case 6 -> showAnalytics();
+                    case 7 -> showRecommendations();
                     default -> throw new IllegalStateException("처리할 수 없는 메뉴입니다.");
                 }
             } catch (IOException error) {
@@ -73,6 +75,8 @@ public class ConsoleUI {
         output.println("3. 문제 수정·비활성화");
         output.println("4. 퀴즈 풀기");
         output.println("5. 오답노트·재도전");
+        output.println("6. 학습 분석");
+        output.println("7. 맞춤형 복습 추천");
         output.println("0. 종료");
     }
 
@@ -292,15 +296,21 @@ public class ConsoleUI {
             return;
         }
 
+        retryQuestion(selected);
+    }
+
+    /** F05/F07 재도전을 같은 저장·채점 흐름으로 처리한다. */
+    private boolean retryQuestion(Question selected) throws IOException {
         showQuestion(selected, false);
         long started = System.nanoTime();
         String answer = readValidAnswer(selected);
-        if (answer == null) return;
+        if (answer == null) return false;
         long duration = Math.max(0, (System.nanoTime() - started) / 1_000_000_000L);
         Attempt attempt = quizService.submitAnswer(selected.getId(), answer, duration);
         output.println(attempt.isCorrect() ? "정답입니다. 오답노트에서 해결되었습니다."
                 : "오답입니다. 다음에 다시 도전하세요.");
         output.println("해설: " + selected.getExplanation());
+        return true;
     }
 
     private String readValidAnswer(Question question) {
@@ -334,15 +344,62 @@ public class ConsoleUI {
         }
     }
 
-    /** Stage 05에서 메뉴에 연결할 분석 출력 계약을 미리 완성해 둔다. */
+    /** F06: 과거 이력의 전체·개념별 정답률과 취약 개념을 출력한다. */
     private void showAnalytics() {
-        AnalyticsService.Summary summary = analyticsService.summarize(
-                quizService.getAttemptsSnapshot());
-        String accuracy = summary.accuracyPercent().isPresent()
+        List<Attempt> attempts = quizService.getAttemptsSnapshot();
+        AnalyticsService.Summary summary = analyticsService.summarize(attempts);
+        output.println("\n[학습 분석]");
+        output.printf(Locale.ROOT, "전체 풀이 %d건 / 정답 %d건 / 정답률 %s%n",
+                summary.attempts(), summary.correct(), formatAccuracy(summary));
+        output.println("개념             풀이    정답    정답률");
+        for (var entry : analyticsService.topicStats(attempts).entrySet()) {
+            AnalyticsService.Summary stat = entry.getValue();
+            output.printf(Locale.ROOT, "%-15s %6d %6d %8s%n", entry.getKey(),
+                    stat.attempts(), stat.correct(), formatAccuracy(stat));
+        }
+        List<String> weakest = analyticsService.weakestTopics(attempts);
+        output.println("취약 개념: " + (weakest.isEmpty() ? "N/A" : String.join(", ", weakest)));
+        if (weakest.isEmpty()) output.println("학습 기록이 쌓이면 취약 개념을 분석합니다.");
+    }
+
+    private static String formatAccuracy(AnalyticsService.Summary summary) {
+        return summary.accuracyPercent().isPresent()
                 ? String.format(Locale.ROOT, "%.1f%%", summary.accuracyPercent().getAsDouble())
                 : "N/A";
-        output.printf(Locale.ROOT, "전체 풀이 %d건 / 정답 %d건 / 정답률 %s%n",
-                summary.attempts(), summary.correct(), accuracy);
+    }
+
+    /** F07: 현재 추천 목록만 선택 가능하며 유효 재도전 저장 뒤 즉시 갱신한다. */
+    private void showRecommendations() throws IOException {
+        output.println("\n[맞춤형 복습 추천]");
+        List<AnalyticsService.ReviewItem> items = printRecommendations();
+        if (items.isEmpty()) return;
+        String id = readOptional("재도전할 추천 문제 ID (Enter/:back=취소): ");
+        if (id == null || id.isEmpty()) return;
+        if (items.stream().noneMatch(item -> item.questionId().equals(id))) {
+            output.println("추천 목록에 없는 ID입니다.");
+            return;
+        }
+        Question selected = quizService.getQuestionsSnapshot().get(id);
+        if (retryQuestion(selected)) {
+            output.println("\n[복습 추천 갱신]");
+            printRecommendations();
+        }
+    }
+
+    private List<AnalyticsService.ReviewItem> printRecommendations() {
+        List<AnalyticsService.ReviewItem> items = analyticsService.recommend(
+                quizService.getQuestionsSnapshot(), quizService.getAttemptsSnapshot(), 3);
+        if (items.isEmpty()) {
+            output.println("추천할 미해결 오답이 없습니다.");
+            return items;
+        }
+        output.println("누적 오답 횟수 > 최근 오답 시각 > 문제 ID 순 (최대 3개)");
+        for (int index = 0; index < items.size(); index++) {
+            AnalyticsService.ReviewItem item = items.get(index);
+            output.printf(Locale.ROOT, "%d. %s | %s | 누적 오답 %d회 | 최근 오답(UTC) %s%n",
+                    index + 1, item.questionId(), item.topic(), item.wrongCount(), item.latestWrongAt());
+        }
+        return items;
     }
 
     private String readTopic(String label, String current, boolean allowAll) {

@@ -347,7 +347,7 @@ public final class Stage03Test {
         run("S316 console numeric validation and EOF", () -> {
             QuizService service = loadedService(temporaryRepository());
             String output = runUi(service, "abc\n-1\n99\n0\n");
-            check(output.contains("0~5 사이의 숫자를 입력하세요.")
+            check(output.contains("0~7 사이의 숫자를 입력하세요.")
                     && output.contains("StudyLens를 종료합니다."));
             String eofOutput = runUi(service, "");
             check(eofOutput.contains("입력이 종료되어 StudyLens를 종료합니다."));
