@@ -123,3 +123,38 @@ Temporary fixture directories: 18 (runtime/live and runtime/demo untouched)
 ```
 
 S301~S318은 시스템 임시 디렉터리의 빈 경로와 메모리 저장소 대역을 사용했다. 테스트 종료 시 생성한 빈 임시 디렉터리를 정리했다. FileRepository의 실제 UTF-8 TSV 저장·로드·원자적 이동은 Stage 04 범위이므로 F01~F05의 영속성 인수 조건과 TC01~TC30은 아직 PASS로 기록하지 않는다. 실제 개발 Mac JDK 21과 실제 JDK 17 런타임 재검증도 남아 있다.
+
+## 2026-12-04 — Stage 04 실제 파일 저장소 테스트 (부분 검증)
+
+기준 원격: `8ee1bb06f65d975c90494645799b413e1ddbdd34`. 사용자 Mac 로그로 Stage 02·03 36/36 PASS 및 push 완료 확인. 작업용 Linux OpenJDK 21.0.12.1, Java 17 대상 컴파일. 작업 컨테이너에서 전체 원격 Stage 03 소스 복제는 네트워크 제약으로 불가능해 기존 Stage 02 소스와 변경 대상 파일을 기반으로 시험했다. 실제 전체 Stage 03 회귀 및 Main 실행 통합 검증은 Mac에서 수행한다.
+
+| 검증 | 결과 |
+|---|---|
+| Java 17 대상 컴파일 및 `-Xlint:all -Werror` (로컬 확보 소스) | PASS |
+| FileRepository.class major version 61 | PASS |
+| D01~D18 도메인 회귀 | 18/18 PASS |
+| S401~S420 실제 TSV 파일 저장소 | 20/20 PASS |
+| S421~S422 실제 QuizService와 파일 통합 | NOT RUN |
+| M401~M407 실제 Main 프로세스 smoke | NOT RUN |
+| 실제 JDK 17 런타임 / TC01~TC30 전체 인수 | NOT RUN |
+
+실제 작업 환경 명령: `java -cp out Stage04Test --repository-only`. 새 테스트는 사용자 런타임과 분리된 시스템 임시 디렉터리를 사용한다. S418은 인코딩 불가능한 문자열로 실제 UTF-8 쓰기 실패를 유도하여 기존 바이트 보존과 임시 파일 정리를 확인했다. 원자적 이동 미지원 파일시스템과 OS 전원 장애 복구는 검증하지 않았다. 두 파일의 최초 초기화는 단일 트랜잭션이 아니며, 한 파일만 존재하면 다음 기동을 거부한다. 자세한 재검증은 `docs/stage04.md` 참조.
+
+## 2026-12-04 — Stage 04 Mac integration verification
+
+- Baseline: 8ee1bb0
+- Environment: macOS, OpenJDK 21.0.13.0.3
+- Java 17 target compilation: PASS
+- Compiler warnings: 0 (-Xlint:all -Werror)
+- Bytecode major version: 61
+- DomainTest: 18/18 PASS
+- Stage03Test: 18/18 PASS
+- Stage04Test: 22/22 PASS
+- Stage04 Main smoke: 7/7 PASS
+- Total: 65/65 PASS
+- Test data: isolated temporary fixtures
+- Actual persistence and restart: PASS
+- Write failure and memory rollback: PASS
+- LIVE/DEMO isolation: PASS
+
+TC01-TC30 final acceptance testing remains pending.

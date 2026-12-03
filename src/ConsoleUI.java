@@ -33,8 +33,8 @@ public class ConsoleUI {
 
     /** EOF를 정상 종료로 처리하며 F01~F05 메뉴를 반복 실행한다. */
     public void run() {
-        output.println("StudyLens - Stage 03 quiz and review");
-        output.println("알림: 파일 저장·재시작 복원(F08)은 Stage 04에서 통합됩니다.");
+        output.println("StudyLens - quiz and review");
+        output.println("문제 관리·퀴즈·오답노트 메뉴");
         while (!inputClosed) {
             showMenu();
             int choice = readInt("선택: ", 0, 5);

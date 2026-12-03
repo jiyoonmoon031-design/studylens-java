@@ -39,3 +39,10 @@
 - ConsoleUI에 F01~F05 메뉴, `Scanner.nextLine()` 기반 숫자·범위 검증, `:back`, EOF 정상 종료, 관리 조회, 퀴즈 점수·해설, 오답 재도전 흐름을 구현했다.
 - FileRepository의 실제 TSV 저장·복원은 Stage 04 범위다. 따라서 `Main`의 대화형 메뉴는 아직 연결하지 않았고, 시스템 임시 디렉터리와 메모리 저장소 대역을 사용하는 Stage03Test로만 기능 흐름을 검증했다. `runtime/live/` 및 `runtime/demo/`에는 접근하지 않았다.
 - 작업 환경 Oracle JDK 24.0.2에서 `--release 17 -Xlint:all -Werror` 컴파일 PASS, 기존 도메인 18/18 및 Stage 03 테스트 18/18 PASS. 실제 개발 Mac JDK 21 재검증과 TC01~TC30 통합 테스트는 아직 필요하다.
+
+## 2026-12-04 — Stage 04 파일 입출력 구현 및 검증 준비
+
+- Stage 02·03 개발 Mac에서 각 18/18 PASS 및 `8ee1bb0`의 원격 push를 확인했다. 이전 개발 시점의 기록은 보존한다.
+- FileRepository에 UTF-8 TSV 13/8열, escape 왕복, 엄격한 헤더/열/타입/ID/참조·채점 검증 및 파일 단위 원자적 이동을 구현했다. 손상·부분 초기화·누락 시 자동 덮어쓰기를 금지한다.
+- Main에서 초기화 및 로드 후에만 기존 ConsoleUI를 실행하도록 연결했다. 실제 60문제·200건 시드는 Stage 06 범위이며 현재 정식 시드 없는 기동은 오류가 정상이다.
+- 작업용 Linux/JDK 21에서 정확한 도메인 파일 기반 D01~D18과 S401~S420 통과. 실제 Stage 03 소스 전체를 작업 컨테이너에 가져오지 못하여 S421/S422 및 Main smoke는 학생 Mac에서 검증한다. 원격 수정하지 않았다.

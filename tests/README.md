@@ -24,3 +24,16 @@ java -cp out Stage03Test
 ```
 
 S301~S318은 문제 등록·검색·수정·논리 삭제, 무작위 출제, 다형성 채점, 최신 오답 판정, 저장 실패 시 롤백, 숫자 입력·`:back`·EOF를 검증한다. `Files.createTempDirectory`로 만든 빈 임시 경로와 메모리 저장소 대역만 사용하며 `runtime/live/` 및 `runtime/demo/`는 읽거나 쓰지 않는다. 종료 시 임시 디렉터리를 정리한다.
+
+## Stage 04 실제 파일 및 Main 검증
+
+```sh
+mkdir -p out
+javac --release 17 -encoding UTF-8 -Xlint:all -Werror -d out src/*.java tests/*.java
+java -cp out DomainTest
+java -cp out Stage03Test
+java -cp out Stage04Test
+bash tests/stage04-smoke.sh
+```
+
+S401~S422 및 M401~M407은 실제 TSV 파일과 서비스/프로세스를 격리된 임시 디렉터리에서 검증한다. 실제 저장소를 손상시키지 않고 오류와 원본 보존을 확인한다. `--repository-only`는 S401~S420의 부분 검증용으로, 전체 회귀 검증에는 인자 없이 실행한다. 예상 결과: 22/22 및 7/7. 전체 TC01~TC30 인수 결과와 구분한다.
