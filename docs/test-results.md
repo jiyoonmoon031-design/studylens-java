@@ -221,3 +221,36 @@ demo-attempts.tsv:
 3da7b9cbe519814a24b68dfa33108588529e5d40f5eb0ddeec03eb008b7ff961
 
 Final acceptance testing TC01-TC30 remains pending.
+
+## 2026-12-04 — Stage 06.5 Mac integration verification
+
+- Baseline: 49d60ad
+- Java 17 target compilation: PASS
+- Compiler warnings: 0 (-Xlint:all -Werror)
+- Bytecode major version: 61
+- Existing regression tests: 145/145 PASS
+- Stage065GuiTest: 13/13 PASS
+- Stage065 Main GUI smoke: 6/6 PASS
+- Total automated tests: 164/164 PASS
+- Existing console compatibility: PASS
+- GUI registration, search and editing: PASS
+- Quiz grading and duplicate submission prevention: PASS
+- Analytics refresh and recommendation update: PASS
+- Persistence and restart: PASS
+- Storage failure protection: PASS
+- LIVE/DEMO isolation: PASS
+- Public seed integrity: PASS
+
+### Known observation: MAC-AWT-001
+
+Two native macOS AWT diagnostic messages were observed:
+
+Apple AWT : Error AWTView:awtComponent
+got null peer from CPlatformView
+
+The automated tests continued and completed successfully.
+No functional test failure was observed.
+Exact root cause and reproducibility remain unconfirmed.
+Track separately during Stage 07.
+
+Final acceptance testing TC01-TC30 remains pending.

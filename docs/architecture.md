@@ -1,10 +1,13 @@
 # 클래스 구조 기준선 — v1.0
 
-9개 핵심 클래스 및 역할을 확정한다. 기본 패키지와 단일 프로세스 콘솔 앱 유지. 코드 골격은 인터페이스 계약을 나타내며 도메인 검증과 기능은 후속 단계에서 구현한다.
+9개 핵심 클래스 및 역할을 확정한다. 기본 패키지와 단일 프로세스 앱 유지. Stage 06.5에 SwingUI를 선택적 프레젠테이션 클래스로 추가한다. 코드 골격은 인터페이스 계약을 나타내며 도메인 검증과 기능은 후속 단계에서 구현한다.
 
 ```mermaid
 classDiagram
     Main ..> ConsoleUI
+    Main ..> SwingUI
+    SwingUI --> QuizService
+    SwingUI --> AnalyticsService
     Main ..> FileRepository
     Main ..> QuizService
     Main ..> AnalyticsService
@@ -35,6 +38,7 @@ classDiagram
 |---|---|---|
 | Main | 인자 처리, 실행 경로, 객체 조립 | main(args) |
 | ConsoleUI | 메뉴/입력/출력만 수행 | run(), showMenu(), readInt(), showAnalytics() |
+| SwingUI (추가) | Swing 화면/이벤트, 공통 서비스 호출 | launch(), navigate(), 화면별 렌더링 및 modal 폼·퀴즈 |
 | Question | 공통 문제 속성, 추상 채점 | isValidAnswer(), isCorrect(), deactivate(), editMetadata() |
 | MultipleChoiceQuestion | 4개 선지와 정답 번호 | getOptions(), getCorrectIndex(), 채점 재정의 |
 | ShortAnswerQuestion | 단답형 정답과 검증 | getCorrectAnswer(), 채점 재정의 |
@@ -57,3 +61,7 @@ classDiagram
 Question/MCQ/SHORT/Attempt → QuizService/ConsoleUI → FileRepository → AnalyticsService → 합성 데이터 생성 도구와 테스트. FileRepository 없이 진행하는 초반에는 임시 테스트 fixture를 사용하고, F08 통합 전 기능 완료를 선언하지 않는다.
 
 `src/`의 초기 골격은 미구현 계약에 `UnsupportedOperationException`을 사용한다. 정상적인 제품 동작 중 이 예외가 발생하도록 출시하지 않는다. 정확한 구현 인수 조건은 requirements.md 참조.
+
+## Stage 06.5 UI 추가 결정
+
+기존 ConsoleUI와 서비스 API, TSV 포맷을 수정하지 않는다. Main이 `--gui`에 따라 SwingUI를 선택한다. 데이터 로드 후 Swing 이벤트와 서비스 상태 변경은 EDT에서 직렬화한다. 소규모 로컬 TSV I/O는 기존 동기 서비스 호출을 사용한다. 저장 성공 전에는 성공 표시 또는 다음 문항 이동을 허용하지 않는다. 두 UI는 동일한 저장 경로를 사용하며 동시 실행은 지원하지 않는다.

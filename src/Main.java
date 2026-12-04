@@ -1,16 +1,29 @@
+import java.awt.GraphicsEnvironment;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.Scanner;
+import javax.swing.SwingUtilities;
 
-/** 프로그램 진입점. 유효한 데이터가 준비된 경우에만 콘솔 메뉴를 실행한다. */
+/** 프로그램 진입점. 유효한 데이터를 검증한 뒤 콘솔 또는 Swing UI를 실행한다. */
 public class Main {
     public static void main(String[] args) {
-        if (args.length > 1 || (args.length == 1 && !args[0].equals("--demo"))) {
-            System.err.println("Usage: java -cp out Main [--demo]");
-            System.exit(2);
+        boolean demo = false;
+        boolean gui = false;
+        for (String arg : args) {
+            if ("--demo".equals(arg) && !demo) demo = true;
+            else if ("--gui".equals(arg) && !gui) gui = true;
+            else {
+                System.err.println("Usage: java -cp out Main [--demo] [--gui]");
+                System.exit(2);
+                return;
+            }
         }
-        boolean demo = args.length == 1;
+        if (gui && GraphicsEnvironment.isHeadless()) {
+            System.err.println("GUI requires a graphical desktop. (GUI는 그래픽 데스크톱 환경에서만 실행할 수 있습니다.)");
+            System.exit(1);
+            return;
+        }
         Path dataDir = Path.of("runtime", demo ? "demo" : "live");
         FileRepository repository = new FileRepository(dataDir);
         QuizService quizService = new QuizService(repository);
@@ -30,6 +43,12 @@ public class Main {
         }
         System.out.println("Loaded: " + quizService.getQuestionsSnapshot().size()
                 + " questions, " + quizService.getAttemptsSnapshot().size() + " attempts");
+        if (gui) {
+            boolean demoMode = demo;
+            // 초기 로드 이후 Swing과 서비스 상태 변경은 EDT 한 스레드에서 처리한다.
+            SwingUtilities.invokeLater(() -> SwingUI.launch(quizService, analyticsService, demoMode));
+            return;
+        }
         // UTF-8 입력과 EOF 정상 종료를 기존 ConsoleUI에 위임한다.
         try (Scanner scanner = new Scanner(System.in, StandardCharsets.UTF_8)) {
             new ConsoleUI(scanner, quizService, analyticsService).run();
