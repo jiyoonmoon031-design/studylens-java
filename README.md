@@ -2,7 +2,7 @@
 
 Java 학습 데이터 분석 기반 개인 맞춤형 퀴즈 및 오답 관리 시스템.
 
-**현재 상태: Stage 06.5 — Java Swing GUI 추가.** Stage 06 개발 Mac 테스트 145개 통과 이후 기존 콘솔을 유지하며 같은 서비스·저장소를 사용하는 선택적 GUI를 구현했다. Stage 06.5 신규 검증과 제한 사항은 [GUI 구현 및 테스트 기록](docs/stage065.md)을 참조한다.
+**현재 상태: 최종 제출 버전 — Console 및 Swing GUI, 정식 문제 60개와 합성 이력 200건을 제공한다.** 공개 구현 기준 `08c0aec`의 자동화 테스트 164/164 PASS, Stage 07 Linux 추가 검증 6/6 PASS는 별도 증빙으로 관리한다. [최종 검증 증빙](docs/stage07-verification.md) · [발표자료 PDF](docs/presentation.pdf) · [시연 화면](screenshots/).
 
 ## 문제와 목표
 기존 퀴즈 프로그램은 정오답과 점수만 알려 주어 취약 개념과 반복 오답을 확인하기 어렵다. StudyLens는 Java 학습 문제와 풀이 이력을 관리하고, 규칙 기반 분석과 복습 추천을 제공하는 단일 사용자 Java 앱이다. 콘솔 또는 Swing GUI를 선택하여 실행한다. 외부 학습자 모집, 데이터베이스, 외부 API, 머신러닝은 범위에서 제외한다.
@@ -24,7 +24,7 @@ Java 학습 데이터 분석 기반 개인 맞춤형 퀴즈 및 오답 관리 �
 - 기준: Java SE 17 / 개발 JDK 21 LTS. 강의 지정 버전이 있으면 우선 확인.
 - JDK 표준 라이브러리만 사용. 외부 의존성, 빌드 도구 없음.
 - 소스 및 TSV: UTF-8. 기본 패키지 사용. 모든 명령은 저장소 루트에서 실행.
-- 초기 골격은 개발 Mac(OpenJDK 21.0.13.0.3) 및 작업용 Linux/JDK 21에서 `--release 17` 컴파일/기동 확인. Stage 02~05는 개발 Mac JDK 21에서 단계별 86/86 테스트를 통과했다. 실제 JDK 17 런타임 검증은 별도 필요.
+- 초기 골격은 개발 Mac(OpenJDK 21.0.13.0.3) 및 Linux/JDK 21 검증 환경에서 `--release 17` 컴파일/기동 확인. Stage 02~05는 개발 Mac JDK 21에서 단계별 86/86 테스트를 통과했다. 실제 JDK 17 런타임 검증은 별도 필요.
 
 ### macOS / Linux
 ```sh
@@ -64,7 +64,7 @@ src/                 기존 9개 핵심 Java 클래스 + SwingUI.java
  tools/               DemoDataGenerator.java (합성 데이터 생성)
  tests/               DomainTest.java 및 후속 검증 코드/fixture
  docs/                요구사항, 설계, 데이터 사전, 검증 계획 및 기록
- screenshots/         실행 증빙 저장 예정
+ screenshots/         실제 macOS GUI 시연 화면
 ```
 - [요구사항 및 범위](docs/requirements.md)
 - [클래스 구조 및 UML](docs/architecture.md)
@@ -75,10 +75,10 @@ src/                 기존 9개 핵심 Java 클래스 + SwingUI.java
 - [개발 환경 및 GitHub 게시 절차](docs/setup.md)
 
 ## 데이터 및 출처
-새로 제작한 Java 문제 60개(객관식 42, 단답형 18), 고정 seed 42의 합성 풀이 200건(136 정답, 64 오답), 사용자 본인의 실제 풀이 기록을 구분한다. 문항은 Java SE 17 기준이며, 강의 자료 일부만 확인했으므로 전체 강의 범위 일치는 학생이 최종 확인한다. 합성 이력은 기능 검증·시연 자료이며 실제 학습 효과를 증명하지 않는다. `*.template.tsv`는 헤더만 포함하는 설계용 템플릿이다. `runtime/live/`와 `runtime/demo/`의 데이터는 Git에 포함하지 않는다. 강의자료 원문, 시험 원문, 학번, 실제 개인 풀이 데이터는 게시하지 않는다. [문항별 출처 및 검증](docs/question-sources.md), [Stage 06 데이터 제작 기록](docs/stage06.md)을 참조한다.
+새로 제작한 Java 문제 60개(객관식 42, 단답형 18), 고정 seed 42의 합성 풀이 200건(136 정답, 64 오답), 사용자 본인의 실제 풀이 기록을 구분한다. 문항은 Java SE 17 기준이며, 일부 강의 자료와 Java SE 17 공식 명세를 참고했으며, 전체 강의 범위와의 일치는 확인되지 않았다. 합성 이력은 기능 검증·시연 자료이며 실제 학습 효과를 증명하지 않는다. `*.template.tsv`는 헤더만 포함하는 설계용 템플릿이다. `runtime/live/`와 `runtime/demo/`의 데이터는 Git에 포함하지 않는다. 강의자료 원문, 시험 원문, 학번, 실제 개인 풀이 데이터는 게시하지 않는다. [문항별 출처 및 검증](docs/question-sources.md), [Stage 06 데이터 제작 기록](docs/stage06.md)을 참조한다.
 
 ## 검증 상태
-초기 검증, Stage 02 도메인 테스트 D01~D18, Stage 03 서비스·콘솔 테스트 S301~S318은 `docs/test-results.md`에 기록한다. Stage 03 테스트는 시스템 임시 디렉터리의 저장소 대역만 사용하고 `runtime/live/` 및 `runtime/demo/`에 접근하지 않는다. Stage 04 실제 저장소 테스트와 Main smoke 테스트는 아래 명령으로 검증한다. Stage 06은 정식 시드의 데이터 품질·재현성·코드 출력 및 Main 실행을 검증한다. 전체 TC01~TC30 인수 테스트는 별도 Stage 07에서 수행한다.
+초기 검증, Stage 02 도메인 테스트 D01~D18, Stage 03 서비스·콘솔 테스트 S301~S318은 `docs/test-results.md`에 기록한다. Stage 03 테스트는 시스템 임시 디렉터리의 저장소 대역만 사용하고 `runtime/live/` 및 `runtime/demo/`에 접근하지 않는다. Stage 04 실제 저장소 테스트와 Main smoke 테스트는 아래 명령으로 검증한다. Stage 06은 정식 시드의 데이터 품질·재현성·코드 출력 및 Main 실행을 검증한다. TC01~TC30 조건은 기존 및 추가 시험의 증빙에 매핑했으며, 상세 판정과 제한은 [Stage 07 검증 기록](docs/stage07-verification.md)을 참조한다.
 
 ### 도메인 단위 테스트 (macOS/Linux)
 ```sh
@@ -148,4 +148,4 @@ bash tests/stage065-smoke.sh
 실제 데스크톱(또는 Linux Xvfb)이 필요하다. Swing 이벤트 테스트 13개와 Main GUI 기동 테스트 6개는 임시 디렉터리와 합성 시드만 사용한다. 기존 145개 회귀와 신규 19개를 모두 실행할 경우 목표는 164개다. 실제 학습 기록과 시드 원본은 변경하지 않는다. [구현·검증 기록](docs/stage065.md)을 참조한다.
 
 ## 제출
-공개 GitHub 저장소 및 발표자료 PDF 링크를 학생 결과보고서에 기록한다. 설문과 과제 제출은 별도 수행한다. 발표 PDF와 최종 보고서는 아직 제작 전이다.
+공개 GitHub 저장소 및 발표자료 PDF 링크를 학생 결과보고서에 기록한다. 설문과 과제 제출은 별도 수행한다. [발표자료 PDF](docs/presentation.pdf)와 [실제 시연 화면](screenshots/)을 저장소에 포함한다. 학생 결과보고서는 별도 제출한다.

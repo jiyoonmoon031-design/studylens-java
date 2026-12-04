@@ -1,0 +1,7 @@
+PASS A701 TC10 five unique active questions
+PASS A702 TC06-07 and TC11-13 actual grading and historical counts
+PASS A703 TC28 missing IDs cannot change state
+PASS A704 TC29 invalid answer and difficulty create no record
+PASS A705 TC30 zero and excess count, no active candidates
+PASS A706 TC02 short answer storage blank option columns
+Stage 07 supplemental: 6 passed, 0 failed

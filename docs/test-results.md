@@ -2,7 +2,7 @@
 
 ## 2026-12-03 — Stage 01 초기 검증
 
-작업용 Linux 환경 (실제 개발 PC 아님).
+Linux 검증 환경.
 
 ```text
 openjdk version "21.0.12.1" 2026-08-18
@@ -38,9 +38,9 @@ TC01~TC30은 기능 구현 전이므로 모두 NOT RUN. Java 17 실제 런타임
 
 ## 2026-12-03 — Stage 01 개발 Mac 검증
 
-사용자가 제공한 터미널 로그: OpenJDK/javac 21.0.13.0.3, `javac --release 17 -encoding UTF-8 -d out src/*.java`, Main LIVE 실행 정상. `main...origin/main`, 218b29e, PUBLIC 확인. GitHub 저장소 및 커밋 26개 파일을 별도 조회하여 확인했다. 비로그인 접근과 JDK 17 런타임은 미확인.
+macOS 실행 로그: OpenJDK/javac 21.0.13.0.3, `javac --release 17 -encoding UTF-8 -d out src/*.java`, Main LIVE 실행 정상. `main...origin/main`, 218b29e, PUBLIC 확인. GitHub 저장소 및 커밋 26개 파일을 별도 조회하여 확인했다. 비로그인 접근과 JDK 17 런타임은 미확인.
 
-## 2026-12-03 — Stage 02 도메인 테스트 (작업용 환경)
+## 2026-12-03 — Stage 02 도메인 테스트 (Linux 검증 환경)
 
 환경: Linux / OpenJDK 21.0.12.1.
 
@@ -76,7 +76,7 @@ Domain tests: 18 passed, 0 failed
 
 Main LIVE 및 DEMO 초기 기동 정상, Question.class major version 61 확인. 도메인 단위 테스트 18개 모두 PASS; TC01~TC30 전체 기능 테스트는 NOT RUN. Stage 02 Mac 적용·재실행 및 GitHub push는 아직 수행하지 않았다.
 
-## 2026-12-03 — Stage 03 서비스·콘솔 테스트 (로컬 작업 환경)
+## 2026-12-03 — Stage 03 서비스·콘솔 테스트 (로컬 검증 환경)
 
 기준 원격 커밋: `b4849e8d24a4aa21e0cedc0c44e6f0896f489fa1`. 환경: Oracle JDK 24.0.2, Java 17 대상 컴파일. GitHub 연결 권한은 읽기만 가능(`pull=true`, `push=false`)하여 원격 저장소는 수정하지 않았다.
 
@@ -126,7 +126,7 @@ S301~S318은 시스템 임시 디렉터리의 빈 경로와 메모리 저장소 
 
 ## 2026-12-04 — Stage 04 실제 파일 저장소 테스트 (부분 검증)
 
-기준 원격: `8ee1bb06f65d975c90494645799b413e1ddbdd34`. 사용자 Mac 로그로 Stage 02·03 36/36 PASS 및 push 완료 확인. 작업용 Linux OpenJDK 21.0.12.1, Java 17 대상 컴파일. 작업 컨테이너에서 전체 원격 Stage 03 소스 복제는 네트워크 제약으로 불가능해 기존 Stage 02 소스와 변경 대상 파일을 기반으로 시험했다. 실제 전체 Stage 03 회귀 및 Main 실행 통합 검증은 Mac에서 수행한다.
+기준 원격: `8ee1bb06f65d975c90494645799b413e1ddbdd34`. macOS 로그에서 Stage 02·03 36/36 PASS 및 push 완료 확인. Linux 검증 환경 OpenJDK 21.0.12.1, Java 17 대상 컴파일. 작업 컨테이너에서 전체 원격 Stage 03 소스 복제는 네트워크 제약으로 불가능해 기존 Stage 02 소스와 변경 대상 파일을 기반으로 시험했다. 실제 전체 Stage 03 회귀 및 Main 실행 통합 검증은 Mac에서 수행한다.
 
 | 검증 | 결과 |
 |---|---|
@@ -138,7 +138,7 @@ S301~S318은 시스템 임시 디렉터리의 빈 경로와 메모리 저장소 
 | M401~M407 실제 Main 프로세스 smoke | NOT RUN |
 | 실제 JDK 17 런타임 / TC01~TC30 전체 인수 | NOT RUN |
 
-실제 작업 환경 명령: `java -cp out Stage04Test --repository-only`. 새 테스트는 사용자 런타임과 분리된 시스템 임시 디렉터리를 사용한다. S418은 인코딩 불가능한 문자열로 실제 UTF-8 쓰기 실패를 유도하여 기존 바이트 보존과 임시 파일 정리를 확인했다. 원자적 이동 미지원 파일시스템과 OS 전원 장애 복구는 검증하지 않았다. 두 파일의 최초 초기화는 단일 트랜잭션이 아니며, 한 파일만 존재하면 다음 기동을 거부한다. 자세한 재검증은 `docs/stage04.md` 참조.
+검증 명령: `java -cp out Stage04Test --repository-only`. 새 테스트는 사용자 런타임과 분리된 시스템 임시 디렉터리를 사용한다. S418은 인코딩 불가능한 문자열로 실제 UTF-8 쓰기 실패를 유도하여 기존 바이트 보존과 임시 파일 정리를 확인했다. 원자적 이동 미지원 파일시스템과 OS 전원 장애 복구는 검증하지 않았다. 두 파일의 최초 초기화는 단일 트랜잭션이 아니며, 한 파일만 존재하면 다음 기동을 거부한다. 자세한 재검증은 `docs/stage04.md` 참조.
 
 ## 2026-12-04 — Stage 04 Mac integration verification
 
@@ -157,7 +157,7 @@ S301~S318은 시스템 임시 디렉터리의 빈 경로와 메모리 저장소 
 - Write failure and memory rollback: PASS
 - LIVE/DEMO isolation: PASS
 
-TC01-TC30 final acceptance testing remains pending.
+당시 TC01~TC30 인수 검증은 대기 상태였다. 최종 매핑은 Stage 07 기록 참조.
 
 ## 2026-12-04 — Stage 05 analysis unit verification
 
@@ -188,8 +188,7 @@ TC01-TC30 final acceptance testing remains pending.
 - Historical attempt preservation: PASS
 - LIVE/DEMO isolation: PASS
 
-Stage 06 production seed datasets and TC01-TC30
-final acceptance testing remain pending.
+당시 정식 시드 및 TC01~TC30 인수 검증은 대기 상태였다. 최종 매핑은 Stage 07 기록 참조.
 
 ## 2026-12-04 — Stage 06 Mac integration verification
 
@@ -220,7 +219,7 @@ questions.tsv:
 demo-attempts.tsv:
 3da7b9cbe519814a24b68dfa33108588529e5d40f5eb0ddeec03eb008b7ff961
 
-Final acceptance testing TC01-TC30 remains pending.
+당시 TC01~TC30 인수 검증은 대기 상태였다. 최종 매핑은 Stage 07 기록 참조.
 
 ## 2026-12-04 — Stage 06.5 Mac integration verification
 
@@ -253,4 +252,14 @@ No functional test failure was observed.
 Exact root cause and reproducibility remain unconfirmed.
 Track separately during Stage 07.
 
-Final acceptance testing TC01-TC30 remains pending.
+당시 TC01~TC30 인수 검증은 대기 상태였다. 최종 매핑은 Stage 07 기록 참조.
+
+
+## 2026-12-04 — 최종 제출 검증 요약 (Stage 07)
+
+- 구현 기준 소스: `08c0aec28e0270e40d477115c94b471a23f7da9d`.
+- macOS OpenJDK 21.0.13.0.3, `--release 17 -Xlint:all -Werror`, 바이트코드 major 61, 164/164 PASS. 별도 clean clone 검토에서도 같은 결과가 보고되었다.
+- Linux OpenJDK 21.0.12.1 추가 검증 A701~A706: 6/6 PASS. Mac에서 추가 6개가 재실행되었다는 기록은 아직 없다.
+- TC01~TC30 조건별 매핑 및 제한: [Stage 07 검증 증빙](stage07-verification.md). 매핑 30개는 추가 30회 실행을 뜻하지 않는다.
+- MAC-AWT-001: 접근성 진단 메시지 2회, 기능 테스트 실패 없음, 원인 미확정. 실제 JDK 17 런타임은 미확인.
+- [발표 PDF](presentation.pdf) 및 [시연 화면](../screenshots/)은 공개용 증빙이다.
