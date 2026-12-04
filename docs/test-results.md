@@ -190,3 +190,34 @@ TC01-TC30 final acceptance testing remains pending.
 
 Stage 06 production seed datasets and TC01-TC30
 final acceptance testing remain pending.
+
+## 2026-12-04 — Stage 06 Mac integration verification
+
+- Baseline: 4e612de
+- Environment: macOS, OpenJDK 21.0.13.0.3
+- Patch SHA-256 verification: PASS
+- Java 17 target compilation: PASS
+- Compiler warnings: 0 (-Xlint:all -Werror)
+- Bytecode major version: 61
+- Previous regression tests: 86/86 PASS
+- Stage06CodeTest: 38/38 PASS
+- Stage06Test: 15/15 PASS
+- Stage06 Main smoke: 6/6 PASS
+- Total: 145/145 PASS
+- Question dataset: 60 (42 MCQ, 18 SHORT)
+- Synthetic attempts: 200 (136 correct, 64 incorrect)
+- Overall synthetic accuracy: 68.0%
+- Weakest topic: EXCEPTION_IO
+- Deterministic generation and byte equality: PASS
+- LIVE/DEMO isolation: PASS
+- Actual LIVE startup: 60 questions, 0 attempts
+
+Dataset SHA-256:
+
+questions.tsv:
+076807985952b327a0686c191d2cc7ce165a84490226d133b636af5da3460ae7
+
+demo-attempts.tsv:
+3da7b9cbe519814a24b68dfa33108588529e5d40f5eb0ddeec03eb008b7ff961
+
+Final acceptance testing TC01-TC30 remains pending.
